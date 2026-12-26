@@ -35,9 +35,10 @@ def _tools_mcp() -> list[dict]:
     for nome, tool in sorted(reg._tools.items()):
         if not nome.startswith("blackex_"):
             continue
+        schema = getattr(tool, "schema", None) or {}
         out.append({"name": nome,
-                    "description": tool.get("schema", {}).get("description", nome),
-                    "inputSchema": tool.get("schema", {}).get("parameters",
+                    "description": schema.get("description", nome),
+                    "inputSchema": schema.get("parameters",
                                        {"type": "object", "properties": {}})})
     return out
 
@@ -62,10 +63,14 @@ def _rpc(req: dict) -> dict | None:
     if metodo == "notifications/initialized":
         return None
     if metodo == "tools/list":
-        return {"jsonrpc": "2.0", "id": rid, "result": {"tools": _tools_mcp()}}
+        return {"jsonrpc": "2.0", "id": rid, "result": {"tools": _tools_mcp() + _extras()}}
     if metodo == "tools/call":
         p = req.get("params", {})
-        r = _chamar(p.get("name", ""), p.get("arguments", {}))
+        nome = p.get("name", "")
+        if nome.startswith("blackex_hackbot_") or nome in ("blackex_memoria_sugerir", "blackex_jepa_prever", "blackex_sourceintel", "blackex_ratelimit"):
+            r = _chamar_extra(nome, p.get("arguments", {}))
+        else:
+            r = _chamar(nome, p.get("arguments", {}))
         return {"jsonrpc": "2.0", "id": rid, "result": {
             "content": [{"type": "text", "text": json.dumps(r, ensure_ascii=False)}]}}
     if metodo == "ping":
@@ -75,6 +80,53 @@ def _rpc(req: dict) -> dict | None:
                 "error": {"code": -32601, "message": f"metodo desconhecido: {metodo}"}}
     return None
 
+
+# As tools extras do arsenal (o que o registry do core nao cobre direto):
+# - o Hackbot (o relatorio de licoes + o ensinar)
+# - a memoria preditiva (sugerir/evitar)
+# - o jepa (o Mundo)
+# - o sourceintel (extrair rotas/segredos do codigo)
+# - o llmpool (o rate limit + o failover)
+def _extras() -> list[dict]:
+    return [
+        {"name": "blackex_hackbot_relatorio",
+         "description": "O relatorio de licoes do Hackbot: o que funcionou, o que falhou, com taxas — o aprendizado de todos os pentests",
+         "inputSchema": {"type": "object", "properties": {"contexto": {"type": "string"}}}},
+        {"name": "blackex_memoria_sugerir",
+         "description": "A memoria preditiva: as tecnicas ordenadas pela eficacia historica para o contexto (sem token de LLM)",
+         "inputSchema": {"type": "object", "properties": {"contexto": {"type": "string"}}}},
+        {"name": "blackex_jepa_prever",
+         "description": "O modelo preditivo: registra a forma da resposta e detecta o desvio (a mudanca de comportamento do alvo)",
+         "inputSchema": {"type": "object", "properties": {"rota": {"type": "string"}, "corpo": {"type": "string"}, "status": {"type": "integer"}}}},
+        {"name": "blackex_sourceintel",
+         "description": "A extracao de rotas/endpoints e segredos embutidos no codigo-fonte do alvo",
+         "inputSchema": {"type": "object", "properties": {"codigo": {"type": "string"}}}},
+        {"name": "blackex_ratelimit",
+         "description": "O rate limiter por provedor: 20/s e 40/min por padrao, personalizavel pelo env BLACKEX_RATELIMIT_<NOME>",
+         "inputSchema": {"type": "object", "properties": {"provedor": {"type": "string"}}}},
+    ]
+
+
+def _chamar_extra(nome: str, args: dict) -> dict:
+    from pathlib import Path as _P
+    db = str(_P.home() / ".blackex" / "blackex_grafos.db")
+    if nome == "blackex_hackbot_relatorio":
+        from blackex_artex.hackbot import Hackbot
+        return {"relatorio": Hackbot(db).relatorio_licoes(args.get("contexto", "web:site"))}
+    if nome == "blackex_memoria_sugerir":
+        from blackex_artex.memoria import MemoriaPreditiva
+        return {"sugestoes": MemoriaPreditiva(db).sugerir(args.get("contexto", "web:site"))}
+    if nome == "blackex_jepa_prever":
+        from blackex_artex.finais import Mundo
+        return Mundo().observar(args.get("rota", ""), args.get("corpo", ""), int(args.get("status", 200)))
+    if nome == "blackex_sourceintel":
+        from blackex_artex.finais import extrair_fonte
+        return extrair_fonte(args.get("codigo", ""))
+    if nome == "blackex_ratelimit":
+        from blackex_artex.llmpool import rate_limit_do_env
+        rl = rate_limit_do_env(args.get("provedor", "nvidia"))
+        return {"por_segundo": rl.por_segundo, "por_minuto": rl.por_minuto}
+    return {"erro": "extra desconhecido"}
 
 def serve() -> None:
     for linha in sys.stdin:
