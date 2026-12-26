@@ -5,7 +5,16 @@ Gemini CLI, CommandCode, Hermes...
 Uso: blackex-security serve  (ou: python mcp_server.py)
 """
 import json
+import os
 import sys
+
+def python_cmd() -> str:
+    """O python certo (o Windows: python; o Linux: python3)"""
+    return sys.executable or "python3"
+
+def config_dir() -> Path:
+    """O ~/.blackex universal (o Windows: %USERPROFILE%\\.blackex)"""
+    return Path.home() / ".blackex"
 from pathlib import Path
 
 CORE = None  # o blackex core (o pip package ou o repo local)
@@ -101,7 +110,16 @@ def _extras() -> list[dict]:
         {"name": "blackex_sourceintel",
          "description": "A extracao de rotas/endpoints e segredos embutidos no codigo-fonte do alvo",
          "inputSchema": {"type": "object", "properties": {"codigo": {"type": "string"}}}},
-        {"name": "blackex_ratelimit",
+        {"name": "blackex_intercept_rule",
+     "description": "O intercept do ARTEX: regra de aprovacao por string, regex ou argv prefix (1-8 tokens) — o gate pergunta antes do comando casar; cada decisao fica registrada (human/rule/model/system/turbo)",
+     "inputSchema": {"type": "object", "properties": {"tipo": {"type": "string", "enum": ["string", "regex", "argv"]}, "padrao": {"type": "string"}, "decisao": {"type": "string", "enum": ["ask", "allow", "deny"]}}}},
+    {"name": "blackex_intercept_check",
+     "description": "O teste do intercept: o comando casaria com alguma regra? O que o gate faria (ask/allow/deny) e quem decide",
+     "inputSchema": {"type": "object", "properties": {"comando": {"type": "string"}, "argv": {"type": "array", "items": {"type": "string"}}}}},
+    {"name": "blackex_turbo_mode",
+     "description": "O TURBO MODE do ARTEX (Control without slowing down): as aprovacoes automaticas dentro do escopo aprovado, o deny sempre bloqueia, cada decisao registrada como decided_by: turbo",
+     "inputSchema": {"type": "object", "properties": {"on": {"type": "boolean"}}}},
+    {"name": "blackex_ratelimit",
          "description": "O rate limiter por provedor: 20/s e 40/min por padrao, personalizavel pelo env BLACKEX_RATELIMIT_<NOME>",
          "inputSchema": {"type": "object", "properties": {"provedor": {"type": "string"}}}},
     ]
@@ -122,6 +140,15 @@ def _chamar_extra(nome: str, args: dict) -> dict:
     if nome == "blackex_sourceintel":
         from blackex_artex.finais import extrair_fonte
         return extrair_fonte(args.get("codigo", ""))
+    if nome == "blackex_intercept_rule":
+        from blackex_artex.intercept import registrar_regra
+        return registrar_regra(args.get("tipo", "string"), args.get("padrao", ""), args.get("decisao", "ask"))
+    if nome == "blackex_intercept_check":
+        from blackex_artex.intercept import checar_comando
+        return checar_comando(args.get("comando", ""), args.get("argv"))
+    if nome == "blackex_turbo_mode":
+        from tools.blackex_engagement_tools import blackex_turbo
+        return json.loads(blackex_turbo({"on": bool(args.get("on", True))}))
     if nome == "blackex_ratelimit":
         from blackex_artex.llmpool import rate_limit_do_env
         rl = rate_limit_do_env(args.get("provedor", "nvidia"))

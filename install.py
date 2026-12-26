@@ -11,7 +11,7 @@ CLIS = {
     "claude": {  # Claude Code: ~/.claude.json (user scope)
         "arquivo": HOME / ".claude.json",
         "caminho": lambda d: d.setdefault("mcpServers", {}),
-        "entry": {"type": "stdio", "command": "python3", "args": CMD},
+        "entry": {"type": "stdio", "command": "python" if os.name == "nt" else "python3", "args": CMD},
     },
     "codex": {  # Codex: ~/.codex/config.toml
         "toml": (HOME / ".codex" / "config.toml",
@@ -23,20 +23,20 @@ tool_timeout_sec = 3600""" % CMD[0]),
     "opencode": {  # ~/.config/opencode/opencode.json
         "arquivo": HOME / ".config" / "opencode" / "opencode.json",
         "caminho": lambda d: d.setdefault("mcp", {}).setdefault("blackex-security", {}),
-        "entry": {"type": "local", "command": ["python3", *CMD],
+        "entry": {"type": "local", "command": ["python" if os.name == "nt" else "python3", *CMD],
                   "timeout": {"execution": 3600000}},
     },
     "antigravity": {  # ~/.gemini/config/mcp_config.json
         "arquivo": HOME / ".gemini" / "config" / "mcp_config.json",
         "caminho": lambda d: d.setdefault("mcp", {}).setdefault("servers", {}).setdefault(
             "blackex-security", {}),
-        "entry": {"type": "local", "command": ["python3", *CMD]},
+        "entry": {"type": "local", "command": ["python" if os.name == "nt" else "python3", *CMD]},
     },
     "gemini": {  # o mesmo arquivo do antigravity
         "arquivo": HOME / ".gemini" / "config" / "mcp_config.json",
         "caminho": lambda d: d.setdefault("mcp", {}).setdefault("servers", {}).setdefault(
             "blackex-security", {}),
-        "entry": {"type": "local", "command": ["python3", *CMD]},
+        "entry": {"type": "local", "command": ["python" if os.name == "nt" else "python3", *CMD]},
     },
     "hermes": {  # ~/.hermes/config.yaml (o bloco mcp_servers do hermes)
         "yaml": (HOME / ".hermes" / "config.yaml",
