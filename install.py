@@ -1,4 +1,4 @@
-"""O instalador universal: registra o blackex-security em TODOS os CLIs."""
+"""O instalador universal: registra o blacktex-security em TODOS os CLIs."""
 import json
 import os
 import shutil
@@ -15,33 +15,33 @@ CLIS = {
     },
     "codex": {  # Codex: ~/.codex/config.toml
         "toml": (HOME / ".codex" / "config.toml",
-                 """[mcp_servers.blackex-security]
+                 """[mcp_servers.blacktex-security]
 command = "python3"
 args = [\\"%s\\"]
 tool_timeout_sec = 3600""" % CMD[0]),
     },
     "opencode": {  # ~/.config/opencode/opencode.json
         "arquivo": HOME / ".config" / "opencode" / "opencode.json",
-        "caminho": lambda d: d.setdefault("mcp", {}).setdefault("blackex-security", {}),
+        "caminho": lambda d: d.setdefault("mcp", {}).setdefault("blacktex-security", {}),
         "entry": {"type": "local", "command": ["python" if os.name == "nt" else "python3", *CMD],
                   "timeout": {"execution": 3600000}},
     },
     "antigravity": {  # ~/.gemini/config/mcp_config.json
         "arquivo": HOME / ".gemini" / "config" / "mcp_config.json",
         "caminho": lambda d: d.setdefault("mcp", {}).setdefault("servers", {}).setdefault(
-            "blackex-security", {}),
+            "blacktex-security", {}),
         "entry": {"type": "local", "command": ["python" if os.name == "nt" else "python3", *CMD]},
     },
     "gemini": {  # o mesmo arquivo do antigravity
         "arquivo": HOME / ".gemini" / "config" / "mcp_config.json",
         "caminho": lambda d: d.setdefault("mcp", {}).setdefault("servers", {}).setdefault(
-            "blackex-security", {}),
+            "blacktex-security", {}),
         "entry": {"type": "local", "command": ["python" if os.name == "nt" else "python3", *CMD]},
     },
     "hermes": {  # ~/.hermes/config.yaml (o bloco mcp_servers do hermes)
         "yaml": (HOME / ".hermes" / "config.yaml",
                  """mcp_servers:
-  blackex-security:
+  blacktex-security:
     command: python3
     args: ["%s"]""" % CMD[0]),
     },
@@ -62,11 +62,11 @@ def main() -> None:
                 arq, bloco = spec["toml"]
                 arq.parent.mkdir(parents=True, exist_ok=True)
                 atual = arq.read_text() if arq.exists() else ""
-                if "blackex-security" not in atual:
+                if "blacktex-security" not in atual:
                     arq.write_text(atual + "\n" + bloco + "\n")
             elif "yaml" in spec:
                 arq, bloco = spec["yaml"]
-                if arq.exists() and "blackex-security" in arq.read_text():
+                if arq.exists() and "blacktex-security" in arq.read_text():
                     instalados.append(nome)
                     continue
                 arq.parent.mkdir(parents=True, exist_ok=True)
@@ -75,7 +75,7 @@ def main() -> None:
             instalados.append(nome)
         except Exception as e:
             print(f"  {nome}: falhou ({type(e).__name__}: {e})")
-    print("blackex-security instalado em:", ", ".join(instalados))
+    print("blacktex-security instalado em:", ", ".join(instalados))
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
-"""blackex-security — o plugin universal (o servidor MCP stdio).
+"""blacktex-security — o plugin universal (o servidor MCP stdio).
 Expõe o arsenal Blackex (as 49 tools + as 202 classes + o gate) para
 QUALQUER CLI que fale MCP: Claude Code, Codex, OpenCode, Antigravity,
 Gemini CLI, CommandCode, Hermes...
-Uso: blackex-security serve  (ou: python mcp_server.py)
+Uso: blacktex-security serve  (ou: python mcp_server.py)
 """
 import json
 import os
@@ -68,7 +68,7 @@ def _rpc(req: dict) -> dict | None:
         return {"jsonrpc": "2.0", "id": rid, "result": {
             "protocolVersion": "2025-06-18",
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "blackex-security", "version": "1.0.0"}}}
+            "serverInfo": {"name": "blacktex-security", "version": "1.0.0"}}}
     if metodo == "notifications/initialized":
         return None
     if metodo == "tools/list":
@@ -119,6 +119,15 @@ def _extras() -> list[dict]:
     {"name": "blackex_turbo_mode",
      "description": "O TURBO MODE do ARTEX (Control without slowing down): as aprovacoes automaticas dentro do escopo aprovado, o deny sempre bloqueia, cada decisao registrada como decided_by: turbo",
      "inputSchema": {"type": "object", "properties": {"on": {"type": "boolean"}}}},
+    {"name": "blacktex_bridge",
+     "description": "O chatbridge inbound: o pedido com a attribution da EMPRESA — a RoE e o escopo ligam automaticamente, o engajamento nasce com a attribution no grafo",
+     "inputSchema": {"type": "object", "properties": {"empresa": {"type": "string"}, "alvo": {"type": "string"}, "pedido": {"type": "string"}}, "required": ["empresa", "alvo", "pedido"]}},
+    {"name": "blacktex_landlock",
+     "description": "O Landlock ativo: o allowlist de filesystem aplicado pelo KERNEL no daemon (o Linux 5.13+) — mesmo comprometido, o processo nao sai do allowlist",
+     "inputSchema": {"type": "object", "properties": {}, "required": []}},
+    {"name": "blacktex_hook_check",
+     "description": "O hook pre-tool-call universal: testa se um comando/tool call passaria no gate (os destrutivos, as regras do operador, o escopo)",
+     "inputSchema": {"type": "object", "properties": {"comando": {"type": "string"}, "alvo": {"type": "string"}}}},
     {"name": "blackex_ratelimit",
          "description": "O rate limiter por provedor: 20/s e 40/min por padrao, personalizavel pelo env BLACKEX_RATELIMIT_<NOME>",
          "inputSchema": {"type": "object", "properties": {"provedor": {"type": "string"}}}},
@@ -149,6 +158,16 @@ def _chamar_extra(nome: str, args: dict) -> dict:
     if nome == "blackex_turbo_mode":
         from tools.blackex_engagement_tools import blackex_turbo
         return json.loads(blackex_turbo({"on": bool(args.get("on", True))}))
+    if nome == "blacktex_bridge":
+        import chatbridge as _cb
+        return _cb.bridge(args)
+    if nome == "blacktex_landlock":
+        import landlock_activate as _ll
+        return _ll.aplicar_no_daemon()
+    if nome == "blacktex_hook_check":
+        import hooks as _hk
+        code, msg = _hk.checar({"tool_input": {"command": args.get("comando", ""), "url": args.get("alvo", "")}})
+        return {"exit": code, "decisao": "allow" if code == 0 else "deny", "mensagem": msg}
     if nome == "blackex_ratelimit":
         from blackex_artex.llmpool import rate_limit_do_env
         rl = rate_limit_do_env(args.get("provedor", "nvidia"))

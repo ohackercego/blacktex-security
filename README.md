@@ -1,17 +1,17 @@
-# blackex-security — o plugin universal de pentest autorizado
+# blacktex-security — o plugin universal de pentest autorizado
 
 O arsenal Blackex (as 202 classes + o gate + a evidência + o Hackbot) dentro de
 QUALQUER CLI de IA: Claude Code, Codex, OpenCode, Antigravity, Gemini, Hermes.
 
 ## Instalação
 ```bash
-git clone https://github.com/ohackercego/blackex-security.git
-cd blackex-security
+git clone https://github.com/ohackercego/blacktex-security.git
+cd blacktex-security
 python3 install.py     # registra o MCP server em todos os CLIs encontrados
 ```
 Ou manualmente (o MCP stdio):
 ```bash
-claude mcp add --transport stdio --scope user blackex-security -- python3 $(pwd)/mcp_server.py
+claude mcp add --transport stdio --scope user blacktex-security -- python3 $(pwd)/mcp_server.py
 ```
 
 ## A doutrina

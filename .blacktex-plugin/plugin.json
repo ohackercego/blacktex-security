@@ -1,0 +1,8 @@
+{
+  "name": "blacktex-security",
+  "description": "O arsenal Blacktex: pentest autorizado com evidencia, gate RoE, 202 classes de ataque, Hackbot. A doutrina ARTEX/Decepticon como skill nativa.",
+  "version": "1.0.0",
+  "author": "Juan Mathews Rebello Santos (ohackercego)",
+  "skills": "./skills/blackex-doctrine/SKILL.md",
+  "mcpServers": "./.mcp.json"
+}
