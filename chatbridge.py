@@ -12,7 +12,7 @@ import json
 
 def bridge(pedido: dict) -> dict:
     from pathlib import Path as _P
-    db = str(_P.home() / ".blackex" / "blackex_grafos.db")
+    db = str(_P.home() / ".blacktex" / "blackex_grafos.db")
     empresa = (pedido.get("empresa") or "").strip()
     alvo = (pedido.get("alvo") or "").strip()
     texto = (pedido.get("pedido") or "").strip()

@@ -22,7 +22,7 @@ def checar(payload: dict) -> tuple[int, str]:
         if x in comando:
             return 2, f"[blacktex] DENY: comando destrutivo detectado ({x})"
     # 2. as regras do operador (o intercept_regras.json)
-    regras_p = Path.home() / ".blackex" / "intercept_regras.json"
+    regras_p = Path.home() / ".blacktex" / "intercept_regras.json"
     if regras_p.exists():
         try:
             for r in json.loads(regras_p.read_text()):
@@ -36,7 +36,7 @@ def checar(payload: dict) -> tuple[int, str]:
             pass
     # 3. o alvo fora do escopo: ask (o gate do grafo)
     try:
-        sys.path.insert(0, str(Path.home() / ".blackex" / "blackex"))
+        sys.path.insert(0, str(Path.home() / ".blacktex" / "blackex"))
         from blackex_artex.gate import escopo_permite
         alvo = str(inp.get("url", "") or inp.get("alvo", "") or "")
         if alvo and "://" in alvo:

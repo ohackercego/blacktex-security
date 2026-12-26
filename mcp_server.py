@@ -13,8 +13,8 @@ def python_cmd() -> str:
     return sys.executable or "python3"
 
 def config_dir() -> Path:
-    """O ~/.blackex universal (o Windows: %USERPROFILE%\\.blackex)"""
-    return Path.home() / ".blackex"
+    """O ~/.blacktex universal (o Windows: %USERPROFILE%\\.blacktex)"""
+    return Path.home() / ".blacktex"
 from pathlib import Path
 
 CORE = None  # o blackex core (o pip package ou o repo local)
@@ -25,7 +25,7 @@ def _carregar_core():
     if CORE is not None:
         return CORE
     try:
-        sys.path.insert(0, str(Path.home() / ".blackex" / "blackex"))
+        sys.path.insert(0, str(Path.home() / ".blacktex" / "blackex"))
         from tools.registry import discover_builtin_tools, registry
         discover_builtin_tools()
         CORE = registry
@@ -136,7 +136,7 @@ def _extras() -> list[dict]:
 
 def _chamar_extra(nome: str, args: dict) -> dict:
     from pathlib import Path as _P
-    db = str(_P.home() / ".blackex" / "blackex_grafos.db")
+    db = str(_P.home() / ".blacktex" / "blackex_grafos.db")
     if nome == "blackex_hackbot_relatorio":
         from blackex_artex.hackbot import Hackbot
         return {"relatorio": Hackbot(db).relatorio_licoes(args.get("contexto", "web:site"))}
@@ -156,7 +156,7 @@ def _chamar_extra(nome: str, args: dict) -> dict:
         from blackex_artex.intercept import checar_comando
         return checar_comando(args.get("comando", ""), args.get("argv"))
     if nome == "blackex_turbo_mode":
-        from tools.blackex_engagement_tools import blackex_turbo
+        from tools.blacktex_engagement_tools import blackex_turbo
         return json.loads(blackex_turbo({"on": bool(args.get("on", True))}))
     if nome == "blacktex_bridge":
         import chatbridge as _cb
