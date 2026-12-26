@@ -1,6 +1,6 @@
 # blacktex-security — o plugin universal de pentest autorizado
 
-O arsenal Blackex (as 202 classes + o gate + a evidência + o Hackbot) dentro de
+O arsenal Blacktex (as 202 classes + o gate + a evidência + o Hackbot) dentro de
 QUALQUER CLI de IA: Claude Code, Codex, OpenCode, Antigravity, Gemini, Hermes.
 
 ## Instalação
