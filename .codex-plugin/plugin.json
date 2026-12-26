@@ -1,0 +1,10 @@
+{
+  "name": "blackex-security",
+  "version": "1.0.0",
+  "mcpServers": {
+    "blackex-security": {
+      "command": "python3",
+      "args": ["${PLUGIN_ROOT}/mcp_server.py"]
+    }
+  }
+}
